@@ -1,0 +1,32 @@
+[package]
+name = "qwen-realtime"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "qwen-realtime"
+path = "src/main.rs"
+
+[dependencies]
+# Закреплено за тегом ядра, под которое собран плагин (v0.11.9).
+jarvis-plugin-sdk = { git = "https://github.com/newfpv/YaJarvis", rev = "165a92df2ffaa20f645eb7b536538e1f8d4e62a6", features = ["process"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "time", "sync", "net", "io-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-socks = "0.5"
+tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect", "handshake"] }
+webpki-roots = "0.26"
+
+# Колонка: мало флешки и памяти.
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = true
+debug = false
+incremental = false
+panic = "abort"

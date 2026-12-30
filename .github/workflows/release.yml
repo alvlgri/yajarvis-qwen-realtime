@@ -1,0 +1,36 @@
+name: Release
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Версия совпадает с тегом
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "v$(jq -r .version plugin.json)" = "$GITHUB_REF_NAME"
+      - name: Манифест против правил ядра
+        run: python3 check.py
+      - run: rustup update stable && rustup target add aarch64-unknown-linux-musl armv7-unknown-linux-musleabihf
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+      - name: Проверка сборки под хост
+        run: cargo check --all-targets
+      - name: Сборка arm64 и armv7
+        run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin
+          path: dist/*
+      - name: Релиз
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "Realtime-провайдер Qwen для YaJarvis. Ставится ZIP-архивом через панель колонки."

@@ -1,0 +1,120 @@
+{
+  "id": "qwen-realtime",
+  "name": "Qwen Realtime",
+  "version": "1.0.0",
+  "description": "Живой разговор с Qwen: колонка слышит, модель отвечает голосом, перебивания и инструменты Джарвиса работают. Поле arch проставляет build.sh.",
+  "kind": "rust",
+  "main": "qwen-realtime",
+  "api": 2,
+  "category": "assistant",
+  "types": ["realtime"],
+  "provides": ["realtime"],
+  "min_core": "0.11.2",
+  "permissions": ["realtime", "network"],
+  "network_allow": ["*.qwencloudapi.com"],
+  "icon": "voice",
+  "realtime": {
+    "default_model": "qwen-audio-3.0-realtime-plus",
+    "model_setting": "model",
+    "models": [
+      {
+        "id": "qwen-audio-3.0-realtime-plus",
+        "name": "Qwen Audio 3.0 Plus",
+        "description": "Лучшее качество голоса, чуть медленнее ответ",
+        "voices": "voice",
+        "language": "language",
+        "fields": ["language", "silence", "instructions"]
+      },
+      {
+        "id": "qwen-audio-3.0-realtime-flash",
+        "name": "Qwen Audio 3.0 Flash",
+        "description": "Быстрый ответ — лучше для умного дома",
+        "voices": "voice",
+        "language": "language",
+        "fields": ["language", "silence", "instructions"]
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "api_key",
+      "label": "API-ключ Qwen",
+      "type": "password",
+      "required": true,
+      "hint": "Тот же ключ Token Plan, что и в текстовом плагине Qwen"
+    },
+    {
+      "key": "ws_url",
+      "label": "Адрес Realtime API",
+      "type": "text",
+      "default": "wss://token-plan.maas.qwencloudapi.com/api-ws/v1/realtime",
+      "hint": "Только wss://. Модель плагин добавит параметром ?model="
+    },
+    {
+      "key": "model",
+      "label": "Модель",
+      "type": "select",
+      "options": [
+        "qwen-audio-3.0-realtime-plus",
+        "qwen-audio-3.0-realtime-flash"
+      ],
+      "option_labels": {
+        "qwen-audio-3.0-realtime-plus": "3.0 Plus — качество",
+        "qwen-audio-3.0-realtime-flash": "3.0 Flash — скорость"
+      },
+      "default": "qwen-audio-3.0-realtime-plus",
+      "hint": "Список совпадает с каталогом Realtime: модель выбирается прямо в профиле ассистента"
+    },
+    {
+      "key": "voice",
+      "label": "Голос",
+      "type": "select",
+      "options": [
+        "longanqian",
+        "longanlingxin",
+        "longanlingxi",
+        "longanxiaoxin",
+        "longanlufeng"
+      ],
+      "option_labels": {
+        "longanqian": "Лонганьцянь (женский)",
+        "longanlingxin": "Лонаньлинсинь (женский)",
+        "longanlingxi": "Лонаньлинси (женский)",
+        "longanxiaoxin": "Лонаньсяосинь (женский)",
+        "longanlufeng": "Лонаньлэфэн (мужской)"
+      },
+      "default": "longanqian"
+    },
+    {
+      "key": "language",
+      "label": "Язык речи",
+      "type": "select",
+      "options": ["auto", "ru", "en"],
+      "option_labels": {
+        "auto": "Определять самой",
+        "ru": "Русский",
+        "en": "English"
+      },
+      "default": "auto",
+      "hint": "Кроме auto поле передаётся модели как явный язык"
+    },
+    {
+      "key": "silence",
+      "label": "Тишина до ответа",
+      "type": "number",
+      "min": 200,
+      "max": 1500,
+      "step": 50,
+      "unit": "мс",
+      "default": 600,
+      "hint": "Пауза серверного VAD: меньше — быстрее ответ, больше — меньше обрывов фразы"
+    },
+    {
+      "key": "instructions",
+      "label": "Инструкции модели",
+      "type": "text",
+      "default": "Ты голосовой ассистент Джарвис. Отвечай одно-два коротких предложения для слуха: без списков, разметки и смайлов. Числа произноси словами.",
+      "hint": "До 512 байт — это системный промпт разговорной модели"
+    }
+  ]
+}
