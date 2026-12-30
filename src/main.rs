@@ -92,6 +92,11 @@ fn pick(v: &Value, key: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// Панель хранит number как JSON-число: приходит и 600, и 600.0.
+fn number(found: Option<&Value>) -> Option<u64> {
+    found.and_then(Value::as_f64).map(|x| x.round() as u64)
+}
+
 fn cfg_of(settings: &Map<String, Value>) -> Cfg {
     Cfg {
         key: text_of(settings, "api_key", ""),
@@ -99,10 +104,7 @@ fn cfg_of(settings: &Map<String, Value>) -> Cfg {
         model: text_of(settings, "model", DEFAULT_MODEL),
         voice: text_of(settings, "voice", DEFAULT_VOICE),
         language: text_of(settings, "language", "auto"),
-        silence: settings
-            .get("silence")
-            .and_then(Value::as_u64)
-            .unwrap_or(DEFAULT_SILENCE),
+        silence: number(settings.get("silence")).unwrap_or(DEFAULT_SILENCE),
         instructions: text_of(settings, "instructions", DEFAULT_INSTRUCTIONS),
     }
 }
@@ -436,7 +438,7 @@ impl Qwen {
                     }
                 }
             }
-            if let Some(ms) = opts.get("silence").and_then(Value::as_u64) {
+            if let Some(ms) = number(opts.get("silence")) {
                 cfg.silence = ms.clamp(200, 1500);
             }
         }
