@@ -1,0 +1,2 @@
+# Сборка идёт в Linux-раннере: переводы строк должны быть LF, иначе shebang в build.sh ломается.
+* text=auto eol=lf
